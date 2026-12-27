@@ -6,6 +6,14 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>裤佬CF优选IP</title>
 	<link rel="stylesheet" href="style.css">
+	<style>
+		/* 隐藏底部投稿、版权信息 */
+		.bestcf-credit { display: none !important; }
+		/* 隐藏红牌警告弹窗及遮罩 */
+		.network-warning-overlay { display: none !important; }
+		/* 隐藏本地优选工具弹窗及遮罩 */
+		.modal-overlay { display: none !important; }
+	</style>
 </head>
 
 <body>
@@ -32,7 +40,7 @@
 					</svg>
 				</div>
 				<div>
-					<h1>BestCF</h1>
+					<h1>裤佬CF优选IP</h1>
 					<small>在线优选 · 仅支持 Cloudflare CDN 上可正常访问的网站域名，无法优选第三方「CF优选域名」</small>
 				</div>
 			</div>
@@ -231,7 +239,52 @@
 				</section>
 			</div>
 		</div>
+
+		<p class="bestcf-credit">
+			📮 优选域名投稿：编辑 <a href="https://github.com/cmliu/CF-Pages-BestCF/edit/main/cf_domains.txt" target="_blank"
+				rel="noopener noreferrer">cf_domains.txt</a> 添加域名并提交 Pull Request，共同维护优选域名池
+		</p>
+		<p class="bestcf-credit">
+			© BestCF · CF官方域名优选 仅供学习研究 · 源码 <a href="https://github.com/cmliu/CF-Pages-BestCF" target="_blank"
+				rel="noopener noreferrer">cmliu/CF-Pages-BestCF</a> · 优选站点维护：<a href="https://t.me/CMLiussss" target="_blank"
+				rel="noopener noreferrer">CMLiussss</a>
+		</p>
 	</main>
+
+	<div class="network-warning-overlay" id="networkWarningOverlay" role="dialog" aria-modal="true"
+		aria-labelledby="networkWarningTitle">
+		<div class="network-warning-modal" id="networkWarningModal">
+			<div class="network-warning-body">
+				<div class="network-warning-heading" id="networkWarningHeading">红牌警告</div>
+				<div class="network-warning-title" id="networkWarningTitle">检测到当前网络出口不是 CN 直连</div>
+				<div class="network-warning-message" id="networkWarningMessage"></div>
+				<div class="network-warning-summary" id="networkWarningSummary"></div>
+				<details class="network-warning-details" id="networkWarningDetails" hidden>
+					<summary>查看详细响应内容</summary>
+					<pre class="network-warning-json" id="networkWarningJson"></pre>
+				</details>
+			</div>
+			<div class="network-warning-actions">
+				<button class="btn btn-local-warning" id="networkWarningLocalBtn" type="button">使用本地优选项目</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- 本地优选 - CF 优选工具目录弹窗 -->
+	<div class="modal-overlay" id="localOptimizeModal">
+		<div class="modal local-optimize-modal">
+			<h2 class="local-optimize-title">💻 本地优选工具</h2>
+			<p class="local-optimize-subtitle">选择一款工具，点击「前往 GitHub」即可在新窗口查看与下载</p>
+			<div class="local-ui-filter" id="localUiFilter">
+				<button type="button" class="local-ui-filter-btn is-active" data-ui="all" onclick="setLocalUiFilter('all')">全部</button>
+				<button type="button" class="local-ui-filter-btn" data-ui="webui" onclick="setLocalUiFilter('webui')">🌐 网页界面</button>
+				<button type="button" class="local-ui-filter-btn" data-ui="gui" onclick="setLocalUiFilter('gui')">🖥️ 图形界面</button>
+				<button type="button" class="local-ui-filter-btn" data-ui="cli" onclick="setLocalUiFilter('cli')">⌨️ 命令行CLI</button>
+			</div>
+			<div id="localOptimizeToolList" class="local-optimize-tools"><!-- 动态渲染 --></div>
+			<div class="local-optimize-footer">欢迎开源优选项目投稿</div>
+		</div>
+	</div>
 
 	<noscript>
 		<style>.boot-loading{display:none!important}</style>
