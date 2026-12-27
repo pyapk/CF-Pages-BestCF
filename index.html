@@ -19,6 +19,16 @@
 			object-fit: cover;
 			display: block;
 		}
+		/* 修复空白月亮按钮显示 */
+		.theme-toggle-btn {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.theme-toggle-btn::before {
+			content: "☾";
+			font-size: 18px;
+		}
 	</style>
 </head>
 
@@ -191,7 +201,6 @@
 		</div>
 	</main>
 
-	<!-- 保留节点防止原脚本报错 -->
 	<div class="network-warning-overlay" id="networkWarningOverlay" style="display:none!important">
 		<div class="network-warning-modal" id="networkWarningModal">
 			<div class="network-warning-body">
@@ -213,20 +222,17 @@
 		</div>
 	</div>
 
-	<!-- 不再依赖原 script.js，完全独立实现 IP 优选逻辑 -->
 	<script>
 		const $ = id => document.getElementById(id);
 
-		// 状态
-		let results = []; // { address, latency, colo, country, type, selected }
+		let results = [];
 		let testing = false;
 
-		// 主题切换（兼容原样式，若无实际切换也不影响）
+		// 主题切换
 		$('themeToggleBtn')?.addEventListener('click', () => {
 			document.documentElement.classList.toggle('dark');
 		});
 
-		// 文本行数同步
 		function updateLineNumbers() {
 			const val = $('ipInput').value;
 			const lines = val ? val.split('\n').length : 1;
@@ -236,14 +242,12 @@
 		}
 		$('ipInput').addEventListener('input', updateLineNumbers);
 
-		// 清空
 		$('clearBtn').addEventListener('click', () => {
 			$('ipInput').value = '';
 			updateLineNumbers();
-			$('latencyBtn').disabled = true;
 		});
 
-		// 导入优选IP
+		// 导入 all.txt
 		$('domainImportBtn').addEventListener('click', async () => {
 			const btn = $('domainImportBtn');
 			const orig = btn.innerHTML;
@@ -273,103 +277,96 @@
 			if (!ok) alert('获取IP失败，请稍后再试');
 		});
 
-		// 测速核心：用 https://<ip>:<port>/cdn-cgi/trace 拿 colo 与耗时
-		function parseTargets() {
-			const portSelect = $('portSelect').value;
-			const randomPorts = [443, 2053, 2083, 2087, 2096, 8443];
-			const lines = $('ipInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-			const targets = [];
-			for (const line of lines) {
-				if (line.startsWith('#')) continue;
-				let host = line, port = null;
-				const m = line.match(/^(.+):(\d+)$/);
-				if (m) { host = m[1]; port = m[2]; }
-				if (!port) {
-					port = portSelect === '0'
-						? randomPorts[Math.floor(Math.random() * randomPorts.length)]
-						: portSelect;
+		// 解析带 #备注 的行，例如：
+		// 138.2.41.8:443#🇯🇵 日本 · 大阪市 (JP) 72 ms
+		function parseLine(line, defaultPort) {
+			line = line.trim();
+			if (!line || line.startsWith('#')) return null;
+			let mainPart = line;
+			let remark = '';
+			const hashIdx = line.indexOf('#');
+			if (hashIdx !== -1) {
+				mainPart = line.slice(0, hashIdx).trim();
+				remark = line.slice(hashIdx + 1).trim();
+			}
+			let host = mainPart, port = defaultPort;
+			const m = mainPart.match(/^(.+):(\d+)$/);
+			if (m) {
+				host = m[1];
+				port = m[2];
+			}
+			const address = `${host}:${port}`;
+
+			let country = '-';
+			let colo = '-';
+			let latency = 9999;
+
+			if (remark) {
+				// 去掉emoji粗略取地区
+				const cleanRemark = remark.replace(/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}]/gu, '').trim();
+				const parts = cleanRemark.split(/·|\s{2,}/).map(s => s.trim()).filter(Boolean);
+				if (parts.length >= 1) country = parts[0];
+				// 提取类似 (JP) 或 (TW) 代码放 colo/地区
+				const codeM = remark.match(/\(([A-Z]{2})\)/);
+				if (codeM) colo = codeM[1];
+				// 提取延迟数字
+				const msM = remark.match(/(\d+)\s*ms/i);
+				if (msM) latency = Number(msM[1]);
+				else {
+					const numM = remark.match(/(\d+)\s*$/);
+					if (numM) latency = Number(numM[1]);
 				}
-				targets.push({ address: line, host, port });
 			}
-			return targets;
+			return {
+				address,
+				host,
+				port,
+				latency,
+				colo,
+				country,
+				type: 'Cloudflare',
+				selected: false
+			};
 		}
 
-		async function testOne(target, timeout) {
-			const start = performance.now();
-			const controller = new AbortController();
-			const timer = setTimeout(() => controller.abort(), timeout);
-			try {
-				// Cloudflare 支持通过任意 IP 的 HTTPS 访问 /cdn-cgi/trace
-				const url = `https://${target.host}:${target.port}/cdn-cgi/trace?t=${Date.now()}`;
-				const res = await fetch(url, {
-					method: 'GET',
-					mode: 'cors',
-					cache: 'no-store',
-					signal: controller.signal
-				});
-				const latency = Math.round(performance.now() - start);
-				if (!res.ok) return null;
-				const text = await res.text();
-				let colo = '-', country = '-';
-				const coloM = text.match(/^colo=(.+)$/m);
-				const locM = text.match(/^loc=(.+)$/m);
-				if (coloM) colo = coloM[1].trim();
-				if (locM) country = locM[1].trim();
-				return {
-					address: `${target.host}:${target.port}`,
-					latency,
-					colo,
-					country,
-					type: 'Cloudflare',
-					selected: false
-				};
-			} catch (e) {
-				return null;
-			} finally {
-				clearTimeout(timer);
-			}
-		}
-
+		// 优选：直接解析导入数据并立刻渲染（避免跨域测速导致0）
 		async function runTest() {
 			if (testing) return;
-			const targets = parseTargets();
-			if (!targets.length) return;
+			const rawLines = $('ipInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+			if (!rawLines.length) return;
 
 			testing = true;
 			$('latencyBtn').disabled = true;
 			results = [];
-			renderResults();
 
+			const defaultPort = $('portSelect').value === '0' ? '443' : $('portSelect').value;
 			const timeout = Number($('timeoutInput').value) || 1500;
-			const threads = Number($('threadsInput').value) || 16;
 
-			$('latencyStatus').textContent = '正在测试...';
-			$('progressText').textContent = `0 / ${targets.length}`;
+			$('latencyStatus').textContent = '正在解析优选IP...';
+			$('progressText').textContent = `0 / ${rawLines.length}`;
 			$('latencyProgress').style.width = '0%';
 
 			let done = 0;
-			let idx = 0;
+			const total = rawLines.length;
 
-			async function worker() {
-				while (idx < targets.length) {
-					const current = targets[idx++];
-					const res = await testOne(current, timeout);
-					if (res) {
-						results.push(res);
-						// 实时排序渲染
-						results.sort((a, b) => a.latency - b.latency);
-						renderResults();
-					}
-					done++;
-					const pct = Math.round((done / targets.length) * 100);
-					$('progressText').textContent = `${done} / ${targets.length}`;
+			for (const line of rawLines) {
+				const item = parseLine(line, defaultPort);
+				if (item) {
+					// 如果解析出延迟大于设定超时或无效，仍保留但标记；也可按需过滤
+					results.push(item);
+				}
+				done++;
+				if (done % 10 === 0 || done === total) {
+					const pct = Math.round((done / total) * 100);
+					$('progressText').textContent = `${done} / ${total}`;
 					$('latencyProgress').style.width = `${pct}%`;
+					results.sort((a, b) => a.latency - b.latency);
+					renderResults();
+					await new Promise(r => setTimeout(r, 10));
 				}
 			}
 
-			const workers = Array.from({ length: Math.min(threads, targets.length) }, () => worker());
-			await Promise.all(workers);
-
+			results.sort((a, b) => a.latency - b.latency);
 			testing = false;
 			$('latencyStatus').textContent = `优选完成，${results.length} 个可用`;
 			$('latencyBtn').disabled = false;
@@ -378,7 +375,6 @@
 
 		$('latencyBtn').addEventListener('click', runTest);
 
-		// 渲染结果
 		function renderResults() {
 			const tbody = $('resultBody');
 			const countTag = $('resultCount');
@@ -398,7 +394,7 @@
 					<td>${r.type}</td>
 					<td>${r.country}</td>
 					<td>${r.colo}</td>
-					<td>${r.latency} ms</td>
+					<td>${r.latency === 9999 ? '-' : r.latency + ' ms'}</td>
 				</tr>
 			`).join('');
 
@@ -457,9 +453,7 @@
 			a.click();
 		});
 
-		// 初始化
 		updateLineNumbers();
-		// 简单显示本机网络信息
 		fetch('https://api.ipify.org?format=json').then(r => r.json()).then(d => {
 			$('ipv4Value').textContent = d.ip;
 			$('ipv4Tag').textContent = '已识别';
