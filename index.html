@@ -4,43 +4,44 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>裤佬CF优选IP</title>
+	<title>BestCF 在线优选CF官方域名</title>
 	<link rel="stylesheet" href="style.css">
 	<style>
-		.bestcf-credit, .network-warning-overlay, .modal-overlay, #bootLoading {
-			display: none !important;
-		}
-		.brand-mark {
-			overflow: hidden;
-		}
-		.brand-mark img {
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			display: block;
-		}
-		.theme-toggle-btn {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-		}
-		.theme-toggle-btn::before {
-			content: "☾";
-			font-size: 18px;
-		}
+		/* 隐藏底部投稿、版权信息 */
+		.bestcf-credit { display: none !important; }
+		/* 隐藏红牌警告弹窗及遮罩 */
+		.network-warning-overlay { display: none !important; }
+		/* 隐藏本地优选工具弹窗及遮罩 */
+		.modal-overlay { display: none !important; }
 	</style>
 </head>
 
 <body>
+	<div class="boot-loading" id="bootLoading" role="status" aria-live="polite">
+		<div class="boot-loading-card">
+			<div class="boot-loading-brand">BestCF</div>
+			<div class="boot-loading-status" id="bootLoadingStatus">正在检测网络环境…</div>
+			<div class="boot-loading-track" aria-hidden="true">
+				<div class="boot-loading-bar" id="bootLoadingBar"></div>
+			</div>
+		</div>
+	</div>
+
 	<main class="shell">
 		<header class="topbar">
 			<div class="brand">
 				<div class="brand-mark" aria-hidden="true">
-					<img src="https://jsnz.pages.dev/f/5ab7e916.gif" alt="Logo">
+					<svg class="icon" viewBox="0 0 24 24">
+						<path d="M12 3v18"></path>
+						<path d="M3 12h18"></path>
+						<path d="M5.6 5.6c4.5 3.8 8.3 3.8 12.8 0"></path>
+						<path d="M5.6 18.4c4.5-3.8 8.3-3.8 12.8 0"></path>
+						<circle cx="12" cy="12" r="9"></circle>
+					</svg>
 				</div>
 				<div>
-					<h1>裤佬CF优选ip</h1>
-					<small>在线优选 · 支持 Cloudflare 优选 IP / 域名实时测速</small>
+					<h1>BestCF</h1>
+					<small>在线优选 · 仅支持 Cloudflare CDN 上可正常访问的网站域名，无法优选第三方「CF优选域名」</small>
 				</div>
 			</div>
 			<button class="icon-btn theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="切换配色"></button>
@@ -80,11 +81,13 @@
 						<div class="control-row">
 							<div class="field">
 								<label for="timeoutInput">超时时间 ms</label>
-								<input class="input" id="timeoutInput" type="number" min="100" max="10000" step="50" value="1500">
+								<input class="input" id="timeoutInput" type="number" min="100"
+									max="10000" step="50" value="500">
 							</div>
 							<div class="field">
 								<label for="threadsInput">并发线程</label>
-								<input class="input" id="threadsInput" type="number" min="1" max="32" step="1" value="16">
+								<input class="input" id="threadsInput" type="number" min="1" max="32"
+									step="1" value="16">
 							</div>
 							<div class="field">
 								<div class="label-row">
@@ -93,8 +96,8 @@
 										data-tip="选择「随机端口」时，将在 443、2053、2083、2087、2096、8443 中随机选取。">!</span>
 								</div>
 								<select class="select" id="portSelect">
-									<option value="443" selected>443</option>
 									<option value="0">随机端口</option>
+									<option value="443">443</option>
 									<option value="2053">2053</option>
 									<option value="2083">2083</option>
 									<option value="2087">2087</option>
@@ -109,9 +112,9 @@
 										<path d="M7 10l5 5 5-5"></path>
 										<path d="M12 15V3"></path>
 									</svg>
-									导入优选IP
+									CF域名导入
 								</button>
-								<button class="btn" id="latencyBtn" type="button">
+								<button class="btn" id="latencyBtn" type="button" disabled>
 									<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
 										<path d="M5 12h4l3-7 3 14 3-7h1"></path>
 									</svg>
@@ -123,7 +126,8 @@
 						<div class="editor">
 							<div class="editor-bar">
 								<span class="editor-count" id="lineCount">0 行</span>
-								<button class="icon-btn" id="clearBtn" type="button" title="清空列表" aria-label="清空列表">
+								<button class="icon-btn" id="clearBtn" type="button" title="清空列表"
+									aria-label="清空列表">
 									<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
 										<path d="M3 6h18"></path>
 										<path d="M8 6V4h8v2"></path>
@@ -142,14 +146,14 @@
 										<div class="shade-line"></div>
 									</div>
 									<textarea id="ipInput" spellcheck="false"
-										placeholder="IP格式:&#10;104.16.0.0&#10;104.17.0.0:443"></textarea>
+										placeholder="域名格式:&#10;dash.cloudflare.com&#10;cf.example.com:8443"></textarea>
 								</div>
 							</div>
 						</div>
 
 						<div class="progress">
 							<div class="progress-meta">
-								<span class="tiny muted" id="latencyStatus">等待开始</span>
+								<span class="tiny muted" id="latencyStatus">等待网络检测</span>
 								<span class="tiny muted" id="progressText">0 / 0</span>
 							</div>
 							<div class="progress-line" aria-hidden="true">
@@ -168,12 +172,27 @@
 						<table>
 							<thead>
 								<tr>
-									<th class="selection-cell"><input id="selectAllHeader" type="checkbox" title="全选" aria-label="全选"></th>
-									<th style="width: 33%">优选IP</th>
-									<th style="width: 17%">优选类型</th>
-									<th style="width: 15%">国家地区</th>
-									<th style="width: 13%">数据中心</th>
-									<th style="width: 18%">延迟(ms)</th>
+									<th class="selection-cell"><input id="selectAllHeader" type="checkbox"
+											title="全选" aria-label="全选"></th>
+									<th style="width: 33%"><button class="sort-header" type="button"
+											data-sort="address">优选域名 <span class="sort-mark"
+												data-sort-mark="address"></span></button></th>
+									<th class="filterable-header" style="width: 17%"><button class="sort-header"
+											type="button" data-sort="type"><span class="filter-header-label"
+												role="button" tabindex="0" data-filter-key="type">优选类型</span>
+										<span class="sort-mark" data-sort-mark="type"></span></button></th>
+									<th class="filterable-header" style="width: 15%"><button class="sort-header"
+											type="button" data-sort="country"><span class="filter-header-label"
+												role="button" tabindex="0" data-filter-key="country">国家地区</span>
+											<span class="sort-mark" data-sort-mark="country"></span></button>
+									</th>
+									<th class="filterable-header" style="width: 13%"><button class="sort-header"
+											type="button" data-sort="colo"><span class="filter-header-label"
+												role="button" tabindex="0" data-filter-key="colo">数据中心</span>
+											<span class="sort-mark" data-sort-mark="colo"></span></button></th>
+									<th style="width: 18%"><button class="sort-header" type="button"
+											data-sort="latency">延迟(ms) <span class="sort-mark"
+												data-sort-mark="latency"></span></button></th>
 								</tr>
 							</thead>
 							<tbody id="resultBody">
@@ -190,280 +209,87 @@
 						</div>
 						<div class="result-actions-group">
 							<span class="tiny muted selection-status" id="selectionStatus">已选 0 个</span>
-							<button class="btn success" id="copyResultsBtn" type="button" disabled>复制到粘贴板</button>
-							<button class="btn" id="exportTxtBtn" type="button" disabled>导出到TXT</button>
-							<button class="btn" id="exportCsvBtn" type="button" disabled>导出到CSV</button>
+							<button class="btn success" id="copyResultsBtn" type="button" disabled>
+								<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+									<rect x="9" y="9" width="11" height="11" rx="2"></rect>
+									<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+								</svg>
+								复制到粘贴板
+							</button>
+							<button class="btn" id="exportTxtBtn" type="button" disabled>
+								<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+									<path d="M14 2v6h6"></path>
+									<path d="M8 13h8"></path>
+									<path d="M8 17h5"></path>
+								</svg>
+								导出到TXT
+							</button>
+							<button class="btn" id="exportCsvBtn" type="button" disabled>
+								<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+									<rect x="3" y="3" width="18" height="18" rx="2"></rect>
+									<path d="M3 9h18"></path>
+									<path d="M3 15h18"></path>
+									<path d="M12 3v18"></path>
+								</svg>
+								导出到CSV
+							</button>
 						</div>
 					</div>
 				</section>
 			</div>
 		</div>
+
+		<p class="bestcf-credit">
+			📮 优选域名投稿：编辑 <a href="https://github.com/cmliu/CF-Pages-BestCF/edit/main/cf_domains.txt" target="_blank"
+				rel="noopener noreferrer">cf_domains.txt</a> 添加域名并提交 Pull Request，共同维护优选域名池
+		</p>
+		<p class="bestcf-credit">
+			© BestCF · CF官方域名优选 仅供学习研究 · 源码 <a href="https://github.com/cmliu/CF-Pages-BestCF" target="_blank"
+				rel="noopener noreferrer">cmliu/CF-Pages-BestCF</a> · 优选站点维护：<a href="https://t.me/CMLiussss" target="_blank"
+				rel="noopener noreferrer">CMLiussss</a>
+		</p>
 	</main>
 
-	<div class="network-warning-overlay" id="networkWarningOverlay" style="display:none!important">
+	<div class="network-warning-overlay" id="networkWarningOverlay" role="dialog" aria-modal="true"
+		aria-labelledby="networkWarningTitle">
 		<div class="network-warning-modal" id="networkWarningModal">
 			<div class="network-warning-body">
-				<div id="networkWarningHeading"></div>
-				<div id="networkWarningTitle"></div>
-				<div id="networkWarningMessage"></div>
-				<div id="networkWarningSummary"></div>
-				<details id="networkWarningDetails" hidden><summary></summary><pre id="networkWarningJson"></pre></details>
+				<div class="network-warning-heading" id="networkWarningHeading">红牌警告</div>
+				<div class="network-warning-title" id="networkWarningTitle">检测到当前网络出口不是 CN 直连</div>
+				<div class="network-warning-message" id="networkWarningMessage"></div>
+				<div class="network-warning-summary" id="networkWarningSummary"></div>
+				<details class="network-warning-details" id="networkWarningDetails" hidden>
+					<summary>查看详细响应内容</summary>
+					<pre class="network-warning-json" id="networkWarningJson"></pre>
+				</details>
 			</div>
 			<div class="network-warning-actions">
-				<button class="btn" id="networkWarningLocalBtn" type="button"></button>
+				<button class="btn btn-local-warning" id="networkWarningLocalBtn" type="button">使用本地优选项目</button>
 			</div>
 		</div>
 	</div>
-	<div class="modal-overlay" id="localOptimizeModal" style="display:none!important">
+
+	<!-- 本地优选 - CF 优选工具目录弹窗 -->
+	<div class="modal-overlay" id="localOptimizeModal">
 		<div class="modal local-optimize-modal">
-			<div id="localUiFilter"></div>
-			<div id="localOptimizeToolList"></div>
+			<h2 class="local-optimize-title">💻 本地优选工具</h2>
+			<p class="local-optimize-subtitle">选择一款工具，点击「前往 GitHub」即可在新窗口查看与下载</p>
+			<div class="local-ui-filter" id="localUiFilter">
+				<button type="button" class="local-ui-filter-btn is-active" data-ui="all" onclick="setLocalUiFilter('all')">全部</button>
+				<button type="button" class="local-ui-filter-btn" data-ui="webui" onclick="setLocalUiFilter('webui')">🌐 网页界面</button>
+				<button type="button" class="local-ui-filter-btn" data-ui="gui" onclick="setLocalUiFilter('gui')">🖥️ 图形界面</button>
+				<button type="button" class="local-ui-filter-btn" data-ui="cli" onclick="setLocalUiFilter('cli')">⌨️ 命令行CLI</button>
+			</div>
+			<div id="localOptimizeToolList" class="local-optimize-tools"><!-- 动态渲染 --></div>
+			<div class="local-optimize-footer">欢迎开源优选项目投稿</div>
 		</div>
 	</div>
 
-	<script>
-		const $ = id => document.getElementById(id);
-		const PROXY_BASE = 'https://jsnzkpg4.pages.dev/';
-
-		let results = [];
-		let testing = false;
-
-		// 主题切换
-		$('themeToggleBtn')?.addEventListener('click', () => {
-			document.documentElement.classList.toggle('dark');
-		});
-
-		function updateLineNumbers() {
-			const val = $('ipInput').value;
-			const lines = val ? val.split('\n').length : 1;
-			$('lineCount').textContent = `${lines} 行`;
-			$('lineNumbers').textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\n');
-			$('latencyBtn').disabled = !val.trim() || testing;
-		}
-		$('ipInput').addEventListener('input', updateLineNumbers);
-
-		$('clearBtn').addEventListener('click', () => {
-			$('ipInput').value = '';
-			updateLineNumbers();
-		});
-
-		// 导入 all.txt
-		$('domainImportBtn').addEventListener('click', async () => {
-			const btn = $('domainImportBtn');
-			const orig = btn.innerHTML;
-			btn.disabled = true;
-			btn.innerHTML = '获取中...';
-			const urls = [
-				PROXY_BASE + 'https://776771.xyz/all.txt',
-				'https://776771.xyz/all.txt'
-			];
-			let ok = false;
-			for (const u of urls) {
-				try {
-					const r = await fetch(u);
-					if (!r.ok) continue;
-					const t = await r.text();
-					if (t && t.trim()) {
-						$('ipInput').value = t.trim();
-						updateLineNumbers();
-						ok = true;
-						break;
-					}
-				} catch (e) {}
-			}
-			btn.disabled = false;
-			btn.innerHTML = orig;
-			if (!ok) alert('获取IP失败，请稍后再试');
-		});
-
-		// 解析每一行 IP 与端口（忽略 # 后的备用备注）
-		function parseTarget(line, defaultPort) {
-			line = line.trim();
-			if (!line || line.startsWith('#')) return null;
-			let mainPart = line.split('#')[0].trim();
-			let host = mainPart, port = defaultPort;
-			const m = mainPart.match(/^(.+):(\d+)$/);
-			if (m) {
-				host = m[1];
-				port = m[2];
-			}
-			return { address: `${host}:${port}`, host, port };
-		}
-
-		// 通过你的代理进行真实测速
-		async function testOne(target, timeout) {
-			const start = performance.now();
-			const controller = new AbortController();
-			const timer = setTimeout(() => controller.abort(), timeout);
-			try {
-				// 实际请求目标 IP 的 trace，通过跨域代理转发
-				const targetUrl = `https://${target.host}:${target.port}/cdn-cgi/trace?t=${Date.now()}`;
-				const proxyUrl = `${PROXY_BASE}${targetUrl}`;
-				const res = await fetch(proxyUrl, {
-					method: 'GET',
-					cache: 'no-store',
-					signal: controller.signal
-				});
-				const latency = Math.round(performance.now() - start);
-				if (!res.ok) return null;
-				const text = await res.text();
-				let colo = '-', country = '-';
-				const coloM = text.match(/^colo=(.+)$/m);
-				const locM = text.match(/^loc=(.+)$/m);
-				if (coloM) colo = coloM[1].trim();
-				if (locM) country = locM[1].trim();
-				return {
-					address: target.address,
-					latency,
-					colo,
-					country,
-					type: 'Cloudflare',
-					selected: false
-				};
-			} catch (e) {
-				return null;
-			} finally {
-				clearTimeout(timer);
-			}
-		}
-
-		async function runTest() {
-			if (testing) return;
-			const rawLines = $('ipInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-			if (!rawLines.length) return;
-
-			testing = true;
-			$('latencyBtn').disabled = true;
-			results = [];
-			renderResults();
-
-			const defaultPort = $('portSelect').value === '0' ? '443' : $('portSelect').value;
-			const timeout = Number($('timeoutInput').value) || 1500;
-			const threads = Number($('threadsInput').value) || 16;
-
-			const targets = rawLines.map(l => parseTarget(l, defaultPort)).filter(Boolean);
-			const total = targets.length;
-			let done = 0, idx = 0;
-
-			$('latencyStatus').textContent = '正在真实测速...';
-			$('progressText').textContent = `0 / ${total}`;
-			$('latencyProgress').style.width = '0%';
-
-			async function worker() {
-				while (idx < total) {
-					const current = targets[idx++];
-					const res = await testOne(current, timeout);
-					if (res) {
-						results.push(res);
-						results.sort((a, b) => a.latency - b.latency);
-						renderResults();
-					}
-					done++;
-					const pct = Math.round((done / total) * 100);
-					$('progressText').textContent = `${done} / ${total}`;
-					$('latencyProgress').style.width = `${pct}%`;
-				}
-			}
-
-			const workers = Array.from({ length: Math.min(threads, total) }, () => worker());
-			await Promise.all(workers);
-
-			testing = false;
-			$('latencyStatus').textContent = `优选完成，${results.length} 个可用`;
-			$('latencyBtn').disabled = false;
-			renderResults();
-		}
-
-		$('latencyBtn').addEventListener('click', runTest);
-
-		function renderResults() {
-			const tbody = $('resultBody');
-			const countTag = $('resultCount');
-			countTag.textContent = `${results.length} 个可用`;
-			countTag.className = results.length ? 'tag ok' : 'tag idle';
-
-			if (!results.length) {
-				tbody.innerHTML = `<tr><td class="empty" colspan="6">暂无结果</td></tr>`;
-				updateSelectionUI();
-				return;
-			}
-
-			tbody.innerHTML = results.map((r, i) => `
-				<tr>
-					<td class="selection-cell"><input type="checkbox" class="row-check" data-index="${i}" ${r.selected ? 'checked' : ''}></td>
-					<td>${r.address}</td>
-					<td>${r.type}</td>
-					<td>${r.country}</td>
-					<td>${r.colo}</td>
-					<td>${r.latency} ms</td>
-				</tr>
-			`).join('');
-
-			tbody.querySelectorAll('.row-check').forEach(cb => {
-				cb.addEventListener('change', e => {
-					results[Number(e.target.dataset.index)].selected = e.target.checked;
-					updateSelectionUI();
-				});
-			});
-			updateSelectionUI();
-		}
-
-		function updateSelectionUI() {
-			const selected = results.filter(r => r.selected);
-			$('selectionStatus').textContent = `已选 ${selected.length} 个`;
-			const disabled = selected.length === 0;
-			$('copyResultsBtn').disabled = disabled;
-			$('exportTxtBtn').disabled = disabled;
-			$('exportCsvBtn').disabled = disabled;
-		}
-
-		$('selectAllHeader')?.addEventListener('change', e => {
-			const checked = e.target.checked;
-			results.forEach(r => r.selected = checked);
-			renderResults();
-		});
-		$('invertSelectBtn').addEventListener('click', () => {
-			results.forEach(r => r.selected = !r.selected);
-			renderResults();
-		});
-		$('clearSelectBtn').addEventListener('click', () => {
-			results.forEach(r => r.selected = false);
-			renderResults();
-		});
-
-		$('copyResultsBtn').addEventListener('click', () => {
-			const list = results.filter(r => r.selected).map(r => r.address).join('\n');
-			navigator.clipboard.writeText(list).then(() => alert('已复制'));
-		});
-		$('exportTxtBtn').addEventListener('click', () => {
-			const list = results.filter(r => r.selected).map(r => r.address).join('\n');
-			const blob = new Blob([list], { type: 'text/plain' });
-			const a = document.createElement('a');
-			a.href = URL.createObjectURL(blob);
-			a.download = 'cf_ips.txt';
-			a.click();
-		});
-		$('exportCsvBtn').addEventListener('click', () => {
-			const rows = results.filter(r => r.selected)
-				.map(r => `${r.address},${r.latency},${r.colo},${r.country}`);
-			const csv = 'IP,延迟,数据中心,地区\n' + rows.join('\n');
-			const blob = new Blob([csv], { type: 'text/csv' });
-			const a = document.createElement('a');
-			a.href = URL.createObjectURL(blob);
-			a.download = 'cf_ips.csv';
-			a.click();
-		});
-
-		updateLineNumbers();
-		fetch('https://api.ipify.org?format=json').then(r => r.json()).then(d => {
-			$('ipv4Value').textContent = d.ip;
-			$('ipv4Tag').textContent = '已识别';
-			$('ipv4Tag').className = 'tag ok';
-		}).catch(() => {
-			$('ipv4Value').textContent = '未知';
-			$('ipv4Tag').textContent = '失败';
-		});
-	</script>
+	<noscript>
+		<style>.boot-loading{display:none!important}</style>
+	</noscript>
+	<script src="script.js"></script>
 </body>
 
 </html>
