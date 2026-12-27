@@ -4,14 +4,33 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>BestCF 在线优选CF官方域名</title>
+	<title>裤佬CF优选IP</title>
 	<link rel="stylesheet" href="style.css">
+	<style>
+		/* 隐藏底部投稿、版权信息 */
+		.bestcf-credit { display: none !important; }
+		/* 隐藏红牌警告弹窗及遮罩 */
+		.network-warning-overlay { display: none !important; }
+		/* 隐藏本地优选工具弹窗及遮罩 */
+		.modal-overlay { display: none !important; }
+
+		/* 自定义GIF图标样式 */
+		.brand-mark {
+			overflow: hidden;
+		}
+		.brand-mark img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+	</style>
 </head>
 
 <body>
 	<div class="boot-loading" id="bootLoading" role="status" aria-live="polite">
 		<div class="boot-loading-card">
-			<div class="boot-loading-brand">BestCF</div>
+			<div class="boot-loading-brand">裤佬CF优选IP</div>
 			<div class="boot-loading-status" id="bootLoadingStatus">正在检测网络环境…</div>
 			<div class="boot-loading-track" aria-hidden="true">
 				<div class="boot-loading-bar" id="bootLoadingBar"></div>
@@ -23,16 +42,10 @@
 		<header class="topbar">
 			<div class="brand">
 				<div class="brand-mark" aria-hidden="true">
-					<svg class="icon" viewBox="0 0 24 24">
-						<path d="M12 3v18"></path>
-						<path d="M3 12h18"></path>
-						<path d="M5.6 5.6c4.5 3.8 8.3 3.8 12.8 0"></path>
-						<path d="M5.6 18.4c4.5-3.8 8.3-3.8 12.8 0"></path>
-						<circle cx="12" cy="12" r="9"></circle>
-					</svg>
+					<img src="https://jsnz.pages.dev/f/5ab7e916.gif" alt="Logo">
 				</div>
 				<div>
-					<h1>BestCF</h1>
+					<h1>裤佬CF优选ip</h1>
 					<small>在线优选 · 仅支持 Cloudflare CDN 上可正常访问的网站域名，无法优选第三方「CF优选域名」</small>
 				</div>
 			</div>
@@ -104,7 +117,7 @@
 										<path d="M7 10l5 5 5-5"></path>
 										<path d="M12 15V3"></path>
 									</svg>
-									CF域名导入
+									导入优选IP
 								</button>
 								<button class="btn" id="latencyBtn" type="button" disabled>
 									<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -138,7 +151,7 @@
 										<div class="shade-line"></div>
 									</div>
 									<textarea id="ipInput" spellcheck="false"
-										placeholder="域名格式:&#10;dash.cloudflare.com&#10;cf.example.com:8443"></textarea>
+										placeholder="IP格式:&#10;104.16.0.0&#10;104.17.0.0:8443"></textarea>
 								</div>
 							</div>
 						</div>
@@ -282,6 +295,55 @@
 		<style>.boot-loading{display:none!important}</style>
 	</noscript>
 	<script src="script.js"></script>
+	<!-- 拦截原“CF域名导入”按钮，改为抓取实时优选IP -->
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			const importBtn = document.getElementById('domainImportBtn');
+			if (!importBtn) return;
+
+			// 克隆替换按钮以清除 script.js 原本绑定的域名导入事件
+			const newBtn = importBtn.cloneNode(true);
+			importBtn.parentNode.replaceChild(newBtn, importBtn);
+
+			newBtn.addEventListener('click', async function() {
+				const ipInput = document.getElementById('ipInput');
+				const originalHtml = newBtn.innerHTML;
+				newBtn.disabled = true;
+				newBtn.innerHTML = '正在获取IP...';
+
+				const urls = [
+					'https://776771.xyz/all.txt',
+					'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://776771.xyz/all.txt'),
+					'https://corsproxy.io/?' + encodeURIComponent('https://776771.xyz/all.txt')
+				];
+
+				let success = false;
+				for (const url of urls) {
+					try {
+						const res = await fetch(url);
+						if (!res.ok) continue;
+						const text = await res.text();
+						if (text && text.trim()) {
+							ipInput.value = text.trim();
+							// 触发 input 事件以更新行数和按钮状态
+							ipInput.dispatchEvent(new Event('input', { bubbles: true }));
+							success = true;
+							break;
+						}
+					} catch (e) {
+						// 尝试下一个代理
+					}
+				}
+
+				newBtn.disabled = false;
+				newBtn.innerHTML = originalHtml;
+
+				if (!success) {
+					alert('获取优选IP失败，请检查网络或稍后重试');
+				}
+			});
+		});
+	</script>
 </body>
 
 </html>
